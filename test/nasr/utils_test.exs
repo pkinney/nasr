@@ -1,6 +1,17 @@
 defmodule NASR.UtilsTest do
   use ExUnit.Case
 
+  describe "to_utf8/1" do
+    test "leaves ASCII and valid UTF-8 unchanged" do
+      assert NASR.Utils.to_utf8(~s("RWY 18/36")) == ~s("RWY 18/36")
+      assert NASR.Utils.to_utf8("N16°10'") == "N16°10'"
+    end
+
+    test "decodes a Latin-1 line as UTF-8" do
+      assert NASR.Utils.to_utf8(<<"N16", 0xB0, "10' E145", 0xB0, "43'">>) == "N16°10' E145°43'"
+    end
+  end
+
   describe "list_files/1" do
     test "lists only zip files in directory" do
       # Create a temporary directory

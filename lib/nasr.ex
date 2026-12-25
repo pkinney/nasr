@@ -41,6 +41,7 @@ defmodule NASR do
         |> Unzip.file_stream!(file)
         |> Stream.map(fn c -> IO.iodata_to_binary(c) end)
         |> NimbleCSV.RFC4180.to_line_stream()
+        |> Stream.map(&NASR.Utils.to_utf8/1)
         |> NimbleCSV.RFC4180.parse_stream(skip_headers: false)
 
       [headers] = Enum.take(stream, 1)

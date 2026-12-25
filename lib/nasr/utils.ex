@@ -81,6 +81,16 @@ defmodule NASR.Utils do
     end
   end
 
+  @doc """
+  Returns `line` as UTF-8. The FAA's CSVs are mostly ASCII, but some rows carry Latin-1
+  bytes (the degree sign `0xB0` in remarks and MTR text), which are not valid UTF-8. A line
+  that is already valid UTF-8 is returned unchanged; any other is decoded as Latin-1.
+  """
+  @spec to_utf8(binary()) :: String.t()
+  def to_utf8(line) do
+    if String.valid?(line), do: line, else: :unicode.characters_to_binary(line, :latin1)
+  end
+
   @spec convert_yn(String.t() | nil) :: boolean() | nil
   def convert_yn("Y"), do: true
   def convert_yn("N"), do: false

@@ -22,6 +22,12 @@ defmodule NasrTest do
       [file: path] |> NASR.stream_raw() |> Enum.frequencies_by(& &1["__FILE__"])
     end
 
+    test "decodes Latin-1 bytes in the FAA's CSVs as UTF-8", %{nasr_file_path: path} do
+      rows = NASR.stream_raw(file: path, include: ["APT_RMK", "MTR_SOP", "MTR_TERR"])
+
+      assert Enum.all?(rows, fn row -> row |> Map.values() |> Enum.all?(&String.valid?/1) end)
+    end
+
     test "can take a list of types", %{nasr_file_path: path} do
       count = [file: path, include: ["AWOS", "HPF_RMK"]] |> NASR.stream_raw() |> Enum.count()
       assert count < 10_000 and count > 1000
